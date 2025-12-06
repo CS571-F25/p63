@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Card, Button, Alert } from 'react-bootstrap';
-import { Link } from 'react-router';
+
 
 import { museums } from '../data/paintings';
 
@@ -36,9 +36,9 @@ function Bookmarks() {
 
             {bookmarks.length === 0 ? (
                 <Alert variant="info" className="text-center py-5">
-                    <h4>Your collection is empty</h4>
+                    <h2>Your collection is empty</h2>
                     <p>Start exploring museums and bookmark your favorite paintings!</p>
-                    <Link to="/" className="btn btn-primary mt-3">Start Exploring</Link>
+                    <a href="#/" className="btn btn-primary mt-3">Start Exploring</a>
                 </Alert>
             ) : (
                 <Row xs={1} md={2} lg={3} className="g-4">
@@ -57,17 +57,17 @@ function Bookmarks() {
                                         size="sm"
                                         className="position-absolute top-0 end-0 m-2 rounded-circle"
                                         onClick={() => removeBookmark(painting.id)}
-                                        title="Remove from bookmarks"
+                                        aria-label={`Remove ${painting.title} from bookmarks`}
                                     >
-                                        <i className="bi bi-x-lg"></i>
+                                        <i className="bi bi-x-lg" aria-hidden="true"></i>
                                     </Button>
                                 </div>
                                 <Card.Body>
                                     <Card.Title>{painting.title}</Card.Title>
                                     <Card.Subtitle className="mb-2 text-muted">{painting.artist}</Card.Subtitle>
-                                    <Link to={`/painting/${painting.id}`} className="btn btn-outline-dark w-100 mt-2 stretched-link">
+                                    <a href={`#/painting/${painting.id}`} className="btn btn-outline-dark w-100 mt-2 stretched-link">
                                         View Again
-                                    </Link>
+                                    </a>
                                 </Card.Body>
                             </Card>
                         </Col>

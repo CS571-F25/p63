@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router';
-import { Container, Row, Col, Image, Button, Form, ListGroup, Breadcrumb, Badge } from 'react-bootstrap';
+import { useParams, Link } from 'react-router-dom';
+import { Container, Row, Col, Image, Button, Form, ListGroup, Badge, Breadcrumb } from 'react-bootstrap';
 import { museums } from '../data/paintings';
 
 function PaintingPage() {
@@ -155,13 +155,13 @@ function PaintingPage() {
         <Container className="py-5">
             {painting.museumId && painting.museumName ? (
                 <Breadcrumb className="mb-4">
-                    <Breadcrumb.Item linkAs={Link} linkProps={{ to: "/" }}>Home</Breadcrumb.Item>
-                    <Breadcrumb.Item linkAs={Link} linkProps={{ to: `/museum/${painting.museumId}` }}>{painting.museumName}</Breadcrumb.Item>
+                    <Breadcrumb.Item href="#/">Home</Breadcrumb.Item>
+                    <Breadcrumb.Item href={`#/museum/${painting.museumId}`}>{painting.museumName}</Breadcrumb.Item>
                     <Breadcrumb.Item active>{painting.title}</Breadcrumb.Item>
                 </Breadcrumb>
             ) : (
                 <Breadcrumb className="mb-4">
-                    <Breadcrumb.Item linkAs={Link} linkProps={{ to: "/" }}>Home</Breadcrumb.Item>
+                    <Breadcrumb.Item href="#/">Home</Breadcrumb.Item>
                     <Breadcrumb.Item active>{painting.title}</Breadcrumb.Item>
                 </Breadcrumb>
             )}
@@ -174,19 +174,21 @@ function PaintingPage() {
                 </Col>
                 <Col md={6}>
                     <h1 className="display-5 fw-bold mb-2">{painting.title}</h1>
-                    <h4 className="text-muted mb-3">{painting.artist}, {painting.year}</h4>
+                    <h2 className="h4 text-muted mb-3">{painting.artist}, {painting.year}</h2>
 
                     <Button
                         variant={isBookmarked ? "warning" : "outline-dark"}
                         onClick={toggleBookmark}
                         className="mb-4"
+                        aria-pressed={isBookmarked}
+                        aria-label={isBookmarked ? `Remove ${painting.title} from bookmarks` : `Add ${painting.title} to bookmarks`}
                     >
-                        <i className={`bi ${isBookmarked ? 'bi-star-fill' : 'bi-star'} me-2`}></i>
+                        <i className={`bi ${isBookmarked ? 'bi-star-fill' : 'bi-star'} me-2`} aria-hidden="true"></i>
                         {isBookmarked ? 'Bookmarked' : 'Add to Bookmarks'}
                     </Button>
 
                     <div className="p-4 bg-light rounded-3">
-                        <h5 className="fw-bold">About the Work</h5>
+                        <h3 className="h5 fw-bold">About the Work</h3>
                         <p className="lead fs-6">{painting.description}</p>
                     </div>
                 </Col>
@@ -195,12 +197,12 @@ function PaintingPage() {
             <Row>
                 <Col md={10} className="mx-auto">
                     <div className="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
-                        <h3>Visitor Discussion</h3>
+                        <h2 className="h3">Visitor Discussion</h2>
                         <Badge bg="secondary">{comments.length} {comments.length === 1 ? 'comment' : 'comments'}</Badge>
                     </div>
 
-                    <Form onSubmit={handleAddComment} className="mb-5">
-                        <Form.Group className="mb-3">
+                    <Form onSubmit={handleAddComment} className="mb-5" aria-label="Add a comment">
+                        <Form.Group className="mb-3" controlId="commentInput">
                             <Form.Label className="fw-semibold">Share your thoughts</Form.Label>
                             <Form.Control
                                 as="textarea"
@@ -208,7 +210,9 @@ function PaintingPage() {
                                 placeholder="What details do you notice? What is your interpretation?"
                                 value={newComment}
                                 onChange={(e) => setNewComment(e.target.value)}
+                                aria-describedby="commentHelp"
                             />
+                            <Form.Text id="commentHelp" className="text-muted">Share your interpretation or observations about this artwork.</Form.Text>
                         </Form.Group>
                         <Button variant="dark" type="submit">Post Comment</Button>
                     </Form>
@@ -228,28 +232,33 @@ function PaintingPage() {
                                         <button
                                             className="btn btn-sm btn-outline-secondary reaction-btn"
                                             onClick={() => handleReaction(comment.id, 'heart')}
+                                            aria-label={`Like this comment, ${(comment.reactions && comment.reactions.heart) || 0} likes`}
                                         >
-                                            <i className="bi bi-heart-fill text-danger"></i> {(comment.reactions && comment.reactions.heart) || 0}
+                                            <i className="bi bi-heart-fill text-danger" aria-hidden="true"></i> {(comment.reactions && comment.reactions.heart) || 0}
                                         </button>
                                         <button
                                             className="btn btn-sm btn-outline-secondary reaction-btn"
                                             onClick={() => handleReaction(comment.id, 'thumbsUp')}
+                                            aria-label={`Thumbs up this comment, ${(comment.reactions && comment.reactions.thumbsUp) || 0} thumbs up`}
                                         >
-                                            <i className="bi bi-hand-thumbs-up-fill text-primary"></i> {(comment.reactions && comment.reactions.thumbsUp) || 0}
+                                            <i className="bi bi-hand-thumbs-up-fill text-primary" aria-hidden="true"></i> {(comment.reactions && comment.reactions.thumbsUp) || 0}
                                         </button>
                                         <button
                                             className="btn btn-sm btn-link text-decoration-none"
                                             onClick={() => setReplyingTo(replyingTo === comment.id ? null : comment.id)}
+                                            aria-expanded={replyingTo === comment.id}
+                                            aria-label="Reply to this comment"
                                         >
-                                            <i className="bi bi-reply-fill"></i> Reply
+                                            <i className="bi bi-reply-fill" aria-hidden="true"></i> Reply
                                         </button>
                                     </div>
 
                                     {/* Reply Form */}
                                     {replyingTo === comment.id && (
                                         <div className="mt-3 ms-4 p-3 bg-light rounded">
-                                            <Form onSubmit={(e) => { e.preventDefault(); handleAddReply(comment.id); }}>
-                                                <Form.Group className="mb-2">
+                                            <Form onSubmit={(e) => { e.preventDefault(); handleAddReply(comment.id); }} aria-label="Reply to comment">
+                                                <Form.Group className="mb-2" controlId={`replyInput-${comment.id}`}>
+                                                    <Form.Label className="visually-hidden">Write a reply</Form.Label>
                                                     <Form.Control
                                                         as="textarea"
                                                         rows={2}
@@ -257,6 +266,7 @@ function PaintingPage() {
                                                         value={replyText}
                                                         onChange={(e) => setReplyText(e.target.value)}
                                                         autoFocus
+                                                        aria-label="Write a reply"
                                                     />
                                                 </Form.Group>
                                                 <div className="d-flex gap-2">
@@ -281,14 +291,16 @@ function PaintingPage() {
                                                         <button
                                                             className="btn btn-sm btn-outline-secondary reaction-btn"
                                                             onClick={() => handleReaction(reply.id, 'heart', true, comment.id)}
+                                                            aria-label={`Like this reply, ${(reply.reactions && reply.reactions.heart) || 0} likes`}
                                                         >
-                                                            <i className="bi bi-heart-fill text-danger"></i> {(reply.reactions && reply.reactions.heart) || 0}
+                                                            <i className="bi bi-heart-fill text-danger" aria-hidden="true"></i> {(reply.reactions && reply.reactions.heart) || 0}
                                                         </button>
                                                         <button
                                                             className="btn btn-sm btn-outline-secondary reaction-btn"
                                                             onClick={() => handleReaction(reply.id, 'thumbsUp', true, comment.id)}
+                                                            aria-label={`Thumbs up this reply, ${(reply.reactions && reply.reactions.thumbsUp) || 0} thumbs up`}
                                                         >
-                                                            <i className="bi bi-hand-thumbs-up-fill text-primary"></i> {(reply.reactions && reply.reactions.thumbsUp) || 0}
+                                                            <i className="bi bi-hand-thumbs-up-fill text-primary" aria-hidden="true"></i> {(reply.reactions && reply.reactions.thumbsUp) || 0}
                                                         </button>
                                                     </div>
                                                 </div>

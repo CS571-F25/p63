@@ -1,6 +1,6 @@
 import React from 'react';
-import { useParams, Link } from 'react-router';
-import { Container, Row, Col, Card, Breadcrumb, Button } from 'react-bootstrap';
+import { useParams, Link } from 'react-router-dom';
+import { Container, Row, Col, Card, Breadcrumb } from 'react-bootstrap';
 import { museums } from '../data/paintings';
 
 function MuseumPage() {
@@ -14,7 +14,7 @@ function MuseumPage() {
     return (
         <Container className="py-5">
             <Breadcrumb className="mb-4">
-                <Breadcrumb.Item linkAs={Link} linkProps={{ to: "/" }}>Home</Breadcrumb.Item>
+                <Breadcrumb.Item href="#/">Home</Breadcrumb.Item>
                 <Breadcrumb.Item active>{museum.name}</Breadcrumb.Item>
             </Breadcrumb>
 
@@ -29,7 +29,7 @@ function MuseumPage() {
                 <p>{museum.description}</p>
             </div>
 
-            <h3 className="mb-4 border-bottom pb-2">Collection Highlights</h3>
+            <h2 className="mb-4 border-bottom pb-2">Collection Highlights</h2>
             <Row xs={1} md={2} lg={3} className="g-4">
                 {museum.paintings.map(painting => (
                     <Col key={painting.id}>
