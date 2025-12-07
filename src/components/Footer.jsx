@@ -23,9 +23,7 @@ function Footer() {
                         </nav>
                     </Col>
                     <Col md={4} className="text-center text-md-end">
-                        <small className="text-muted">
-                            &copy; {currentYear} Famous Paintings
-                        </small>
+                        <p className="mb-0">&copy; {currentYear} Famous Paintings</p>
                     </Col>
                 </Row>
             </Container>

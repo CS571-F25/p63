@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { Container, Row, Col, Image, Button, Form, ListGroup, Badge, Breadcrumb } from 'react-bootstrap';
 import { museums } from '../data/paintings';
+import ShareButton from './ShareButton';
+import ZoomModal from './ZoomModal';
 
 function PaintingPage() {
     const { id } = useParams();
@@ -18,7 +20,9 @@ function PaintingPage() {
     const [newComment, setNewComment] = useState('');
     const [replyingTo, setReplyingTo] = useState(null);
     const [replyText, setReplyText] = useState('');
+    const [userReactions, setUserReactions] = useState({});
     const [isBookmarked, setIsBookmarked] = useState(false);
+    const [showZoom, setShowZoom] = useState(false);
 
     useEffect(() => {
         if (painting) {
@@ -26,6 +30,10 @@ function PaintingPage() {
                 // Load comments
                 const storedComments = JSON.parse(localStorage.getItem(`comments-${id}`)) || [];
                 setComments(storedComments);
+
+                // Load user reactions
+                const storedReactions = JSON.parse(localStorage.getItem('user-reactions')) || {};
+                setUserReactions(storedReactions);
 
                 // Check bookmark status
                 const bookmarks = JSON.parse(localStorage.getItem('bookmarks')) || [];
@@ -37,7 +45,7 @@ function PaintingPage() {
                 setIsBookmarked(false);
             }
         }
-    }, [id, painting]);
+    }, [id]);
 
     if (!painting) {
         return (
@@ -45,7 +53,7 @@ function PaintingPage() {
                 <Container className="py-5 text-center">
                     <h2>Painting not found</h2>
                     <p className="text-muted">The painting "{id}" could not be found.</p>
-                    <Link to="/" className="btn btn-primary">Return Home</Link>
+                    <a href="#/" className="btn btn-primary">Return Home</a>
                 </Container>
             </>
         );
@@ -98,6 +106,18 @@ function PaintingPage() {
     };
 
     const handleReaction = (commentId, reactionType, isReply = false, parentCommentId = null) => {
+        const reactionKey = `${commentId}-${reactionType}`;
+        const hasReacted = userReactions[reactionKey];
+
+        // Update user reactions state
+        const updatedUserReactions = {
+            ...userReactions,
+            [reactionKey]: !hasReacted
+        };
+        setUserReactions(updatedUserReactions);
+        localStorage.setItem('user-reactions', JSON.stringify(updatedUserReactions));
+
+        // Update comment counts
         const updatedComments = comments.map(comment => {
             if (isReply && comment.id === parentCommentId) {
                 // Update reaction on a reply
@@ -105,11 +125,12 @@ function PaintingPage() {
                     ...comment,
                     replies: comment.replies.map(reply => {
                         if (reply.id === commentId) {
+                            const currentCount = (reply.reactions && reply.reactions[reactionType]) || 0;
                             return {
                                 ...reply,
                                 reactions: {
                                     ...(reply.reactions || { heart: 0, thumbsUp: 0 }),
-                                    [reactionType]: ((reply.reactions && reply.reactions[reactionType]) || 0) + 1
+                                    [reactionType]: hasReacted ? Math.max(0, currentCount - 1) : currentCount + 1
                                 }
                             };
                         }
@@ -118,11 +139,12 @@ function PaintingPage() {
                 };
             } else if (!isReply && comment.id === commentId) {
                 // Update reaction on main comment
+                const currentCount = (comment.reactions && comment.reactions[reactionType]) || 0;
                 return {
                     ...comment,
                     reactions: {
                         ...(comment.reactions || { heart: 0, thumbsUp: 0 }),
-                        [reactionType]: ((comment.reactions && comment.reactions[reactionType]) || 0) + 1
+                        [reactionType]: hasReacted ? Math.max(0, currentCount - 1) : currentCount + 1
                     }
                 };
             }
@@ -168,24 +190,45 @@ function PaintingPage() {
 
             <Row className="mb-5">
                 <Col md={6} className="mb-4 mb-md-0">
-                    <div className="shadow-lg rounded overflow-hidden">
-                        <Image src={painting.image} alt={painting.title} fluid className="w-100" />
+                    <div
+                        className="position-relative cursor-zoom-in shadow-lg rounded overflow-hidden"
+                        onClick={() => setShowZoom(true)}
+                        style={{ cursor: 'zoom-in' }}
+                        title="Click to zoom"
+                    >
+                        <Image
+                            src={painting.image}
+                            alt={painting.title}
+                            fluid
+                            className="w-100"
+                        />
+                        <div className="position-absolute top-0 end-0 m-2">
+                            <Badge bg="dark" className="opacity-75">
+                                <i className="bi bi-arrows-fullscreen me-1"></i> Zoom
+                            </Badge>
+                        </div>
                     </div>
+                    <ZoomModal
+                        show={showZoom}
+                        onHide={() => setShowZoom(false)}
+                        image={painting.image}
+                        title={painting.title}
+                    />
                 </Col>
                 <Col md={6}>
                     <h1 className="display-5 fw-bold mb-2">{painting.title}</h1>
                     <h2 className="h4 text-muted mb-3">{painting.artist}, {painting.year}</h2>
 
-                    <Button
-                        variant={isBookmarked ? "warning" : "outline-dark"}
-                        onClick={toggleBookmark}
-                        className="mb-4"
-                        aria-pressed={isBookmarked}
-                        aria-label={isBookmarked ? `Remove ${painting.title} from bookmarks` : `Add ${painting.title} to bookmarks`}
-                    >
-                        <i className={`bi ${isBookmarked ? 'bi-star-fill' : 'bi-star'} me-2`} aria-hidden="true"></i>
-                        {isBookmarked ? 'Bookmarked' : 'Add to Bookmarks'}
-                    </Button>
+                    <div className="d-flex gap-2 mb-4">
+                        <Button
+                            variant={isBookmarked ? "success" : "outline-success"}
+                            onClick={toggleBookmark}
+                        >
+                            <i className={`bi ${isBookmarked ? 'bi-bookmark-check-fill' : 'bi-bookmark'}`}></i>
+                            {isBookmarked ? ' Saved' : ' Bookmark'}
+                        </Button>
+                        <ShareButton text="Share" />
+                    </div>
 
                     <div className="p-4 bg-light rounded-3">
                         <h3 className="h5 fw-bold">About the Work</h3>
@@ -230,18 +273,20 @@ function PaintingPage() {
                                     {/* Reactions */}
                                     <div className="d-flex gap-3 align-items-center mb-2">
                                         <button
-                                            className="btn btn-sm btn-outline-secondary reaction-btn"
+                                            className={`btn btn-sm ${userReactions[`${comment.id}-heart`] ? 'btn-danger' : 'btn-outline-secondary'} reaction-btn`}
                                             onClick={() => handleReaction(comment.id, 'heart')}
-                                            aria-label={`Like this comment, ${(comment.reactions && comment.reactions.heart) || 0} likes`}
+                                            aria-label={`${userReactions[`${comment.id}-heart`] ? 'Unlike' : 'Like'} this comment, ${(comment.reactions && comment.reactions.heart) || 0} likes`}
+                                            aria-pressed={!!userReactions[`${comment.id}-heart`]}
                                         >
-                                            <i className="bi bi-heart-fill text-danger" aria-hidden="true"></i> {(comment.reactions && comment.reactions.heart) || 0}
+                                            <i className={`bi ${userReactions[`${comment.id}-heart`] ? 'bi-heart-fill text-white' : 'bi-heart-fill text-danger'}`} aria-hidden="true"></i> {(comment.reactions && comment.reactions.heart) || 0}
                                         </button>
                                         <button
-                                            className="btn btn-sm btn-outline-secondary reaction-btn"
+                                            className={`btn btn-sm ${userReactions[`${comment.id}-thumbsUp`] ? 'btn-primary' : 'btn-outline-secondary'} reaction-btn`}
                                             onClick={() => handleReaction(comment.id, 'thumbsUp')}
-                                            aria-label={`Thumbs up this comment, ${(comment.reactions && comment.reactions.thumbsUp) || 0} thumbs up`}
+                                            aria-label={`${userReactions[`${comment.id}-thumbsUp`] ? 'Remove thumbs up' : 'Thumbs up'} this comment, ${(comment.reactions && comment.reactions.thumbsUp) || 0} thumbs up`}
+                                            aria-pressed={!!userReactions[`${comment.id}-thumbsUp`]}
                                         >
-                                            <i className="bi bi-hand-thumbs-up-fill text-primary" aria-hidden="true"></i> {(comment.reactions && comment.reactions.thumbsUp) || 0}
+                                            <i className={`bi ${userReactions[`${comment.id}-thumbsUp`] ? 'bi-hand-thumbs-up-fill text-white' : 'bi-hand-thumbs-up-fill text-primary'}`} aria-hidden="true"></i> {(comment.reactions && comment.reactions.thumbsUp) || 0}
                                         </button>
                                         <button
                                             className="btn btn-sm btn-link text-decoration-none"
@@ -289,18 +334,20 @@ function PaintingPage() {
                                                     <p className="mb-2">{reply.text}</p>
                                                     <div className="d-flex gap-3">
                                                         <button
-                                                            className="btn btn-sm btn-outline-secondary reaction-btn"
+                                                            className={`btn btn-sm ${userReactions[`${reply.id}-heart`] ? 'btn-danger' : 'btn-outline-secondary'} reaction-btn`}
                                                             onClick={() => handleReaction(reply.id, 'heart', true, comment.id)}
-                                                            aria-label={`Like this reply, ${(reply.reactions && reply.reactions.heart) || 0} likes`}
+                                                            aria-label={`${userReactions[`${reply.id}-heart`] ? 'Unlike' : 'Like'} this reply, ${(reply.reactions && reply.reactions.heart) || 0} likes`}
+                                                            aria-pressed={!!userReactions[`${reply.id}-heart`]}
                                                         >
-                                                            <i className="bi bi-heart-fill text-danger" aria-hidden="true"></i> {(reply.reactions && reply.reactions.heart) || 0}
+                                                            <i className={`bi ${userReactions[`${reply.id}-heart`] ? 'bi-heart-fill text-white' : 'bi-heart-fill text-danger'}`} aria-hidden="true"></i> {(reply.reactions && reply.reactions.heart) || 0}
                                                         </button>
                                                         <button
-                                                            className="btn btn-sm btn-outline-secondary reaction-btn"
+                                                            className={`btn btn-sm ${userReactions[`${reply.id}-thumbsUp`] ? 'btn-primary' : 'btn-outline-secondary'} reaction-btn`}
                                                             onClick={() => handleReaction(reply.id, 'thumbsUp', true, comment.id)}
-                                                            aria-label={`Thumbs up this reply, ${(reply.reactions && reply.reactions.thumbsUp) || 0} thumbs up`}
+                                                            aria-label={`${userReactions[`${reply.id}-thumbsUp`] ? 'Remove thumbs up' : 'Thumbs up'} this reply, ${(reply.reactions && reply.reactions.thumbsUp) || 0} thumbs up`}
+                                                            aria-pressed={!!userReactions[`${reply.id}-thumbsUp`]}
                                                         >
-                                                            <i className="bi bi-hand-thumbs-up-fill text-primary" aria-hidden="true"></i> {(reply.reactions && reply.reactions.thumbsUp) || 0}
+                                                            <i className={`bi ${userReactions[`${reply.id}-thumbsUp`] ? 'bi-hand-thumbs-up-fill text-white' : 'bi-hand-thumbs-up-fill text-primary'}`} aria-hidden="true"></i> {(reply.reactions && reply.reactions.thumbsUp) || 0}
                                                         </button>
                                                     </div>
                                                 </div>

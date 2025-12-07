@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import { museums } from '../data/paintings';
 import SearchBar from './SearchBar';
 import StatsCounter from './StatsCounter';
+import PaintingCard from './PaintingCard';
 
 function Home() {
     const [searchParams] = useSearchParams();
@@ -86,21 +87,9 @@ function Home() {
                     <Row xs={1} md={2} lg={4} className="g-3">
                         {filteredPaintings.map(painting => (
                             <Col key={painting.id}>
-                                <Card className="h-100 shadow-sm border-0">
-                                    <Card.Img
-                                        variant="top"
-                                        src={painting.image}
-                                        alt={painting.title}
-                                        style={{ height: '150px', objectFit: 'cover' }}
-                                    />
-                                    <Card.Body className="p-3">
-                                        <Card.Title className="h6 mb-1">{painting.title}</Card.Title>
-                                        <Card.Subtitle className="text-muted small mb-2">{painting.artist}</Card.Subtitle>
-                                        <a href={`#/painting/${painting.id}`} className="btn btn-outline-dark btn-sm w-100 stretched-link">
-                                            View
-                                        </a>
-                                    </Card.Body>
-                                </Card>
+                                <Col key={painting.id}>
+                                    <PaintingCard painting={painting} />
+                                </Col>
                             </Col>
                         ))}
                     </Row>
@@ -134,14 +123,14 @@ function Home() {
                                 </div>
                                 <Card.Body>
                                     <Card.Title>{museum.name}</Card.Title>
-                                    <Card.Subtitle className="mb-2 text-muted small">
+                                    <Card.Subtitle className="mb-2 small">
                                         <i className="bi bi-geo-alt-fill me-1" aria-hidden="true"></i>{museum.location}
                                     </Card.Subtitle>
-                                    <Card.Text className="text-secondary small">
+                                    <Card.Text className="small">
                                         {museum.description}
                                     </Card.Text>
                                 </Card.Body>
-                                <Card.Footer className="bg-white border-0 pt-0">
+                                <Card.Footer className="border-0 pt-0" style={{ backgroundColor: 'transparent' }}>
                                     <a href={`#/museum/${museum.id}`} className="btn btn-outline-dark w-100 stretched-link">
                                         View Collection
                                     </a>

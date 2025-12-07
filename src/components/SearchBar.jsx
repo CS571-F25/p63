@@ -17,8 +17,8 @@ function SearchBar({ onSearch, placeholder = "Search paintings or museums..." })
     return (
         <Form onSubmit={handleSubmit} className="mb-4" role="search" aria-label="Search paintings and museums">
             <InputGroup>
-                <InputGroup.Text className="bg-white border-end-0">
-                    <i className="bi bi-search text-muted" aria-hidden="true"></i>
+                <InputGroup.Text className="border-end-0" style={{ backgroundColor: 'var(--card-bg)', borderColor: 'var(--color-text-light)' }}>
+                    <i className="bi bi-search" style={{ color: 'var(--color-text-light)' }} aria-hidden="true"></i>
                 </InputGroup.Text>
                 <Form.Control
                     type="search"
@@ -29,6 +29,7 @@ function SearchBar({ onSearch, placeholder = "Search paintings or museums..." })
                         onSearch(e.target.value);
                     }}
                     className="border-start-0"
+                    style={{ borderColor: 'var(--color-text-light)' }}
                     aria-label="Search query"
                 />
                 {query && (

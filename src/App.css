@@ -10,6 +10,19 @@
   --color-text: #2c3e50;
   --color-text-light: #6c757d;
   --color-bg: #faf9f6;
+  --card-bg: #ffffff;
+  --overlay-color: rgba(255, 255, 255, 0.9);
+}
+
+[data-bs-theme="dark"] {
+  --color-primary: #e6e6e6;
+  --color-accent: #d4af6a;
+  --color-accent-light: #4a4a4a;
+  --color-text: #e6e6e6;
+  --color-text-light: #a0a0a0;
+  --color-bg: #212529;
+  --card-bg: #2b3035;
+  --overlay-color: rgba(33, 37, 41, 0.9);
 }
 
 * {
@@ -18,7 +31,7 @@
 
 body {
   font-family: var(--font-primary);
-  background: linear-gradient(to bottom, var(--color-bg) 0%, #ffffff 100%);
+  background: var(--color-bg);
   color: var(--color-text);
   line-height: 1.7;
   min-height: 100vh;
@@ -109,7 +122,7 @@ h6,
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   border-radius: 16px;
   overflow: hidden;
-  background: #ffffff;
+  background: var(--card-bg);
   border: none;
 }
 
@@ -178,14 +191,14 @@ h6,
 }
 
 .btn-outline-dark {
-  border: 2px solid var(--color-primary);
-  color: var(--color-primary);
+  border: 2px solid var(--color-text);
+  color: var(--color-text);
   font-weight: 600;
 }
 
 .btn-outline-dark:hover {
-  background: var(--color-primary);
-  color: white;
+  background: var(--color-text);
+  color: var(--card-bg);
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(26, 26, 46, 0.2);
 }
@@ -236,7 +249,7 @@ h6,
 
 /* Museum Header Jumbotron */
 .bg-light {
-  background: linear-gradient(135deg, var(--color-accent-light) 0%, #f8f9fa 100%) !important;
+  background: linear-gradient(135deg, var(--color-accent-light) 0%, var(--card-bg) 100%) !important;
   border: 1px solid rgba(201, 168, 106, 0.2);
 }
 
@@ -264,10 +277,17 @@ h6,
 
 .form-control {
   border-radius: 8px;
-  border: 2px solid #e9ecef;
+  border: 2px solid var(--color-text-light);
   padding: 0.75rem 1rem;
   transition: all 0.3s ease;
   font-size: 0.95rem;
+  background-color: var(--card-bg);
+  color: var(--color-text);
+}
+
+.form-control::placeholder {
+  color: var(--color-text-light);
+  opacity: 0.7;
 }
 
 .form-control:focus {

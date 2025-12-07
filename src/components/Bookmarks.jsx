@@ -3,6 +3,7 @@ import { Container, Row, Col, Card, Button, Alert } from 'react-bootstrap';
 
 
 import { museums } from '../data/paintings';
+import PaintingCard from './PaintingCard';
 
 function Bookmarks() {
     const [bookmarks, setBookmarks] = useState([]);
@@ -44,32 +45,11 @@ function Bookmarks() {
                 <Row xs={1} md={2} lg={3} className="g-4">
                     {bookmarks.map(painting => (
                         <Col key={painting.id}>
-                            <Card className="h-100 shadow-sm border-0">
-                                <div className="position-relative">
-                                    <Card.Img
-                                        variant="top"
-                                        src={painting.image}
-                                        alt={painting.title}
-                                        style={{ height: '200px', objectFit: 'cover' }}
-                                    />
-                                    <Button
-                                        variant="danger"
-                                        size="sm"
-                                        className="position-absolute top-0 end-0 m-2 rounded-circle"
-                                        onClick={() => removeBookmark(painting.id)}
-                                        aria-label={`Remove ${painting.title} from bookmarks`}
-                                    >
-                                        <i className="bi bi-x-lg" aria-hidden="true"></i>
-                                    </Button>
-                                </div>
-                                <Card.Body>
-                                    <Card.Title>{painting.title}</Card.Title>
-                                    <Card.Subtitle className="mb-2 text-muted">{painting.artist}</Card.Subtitle>
-                                    <a href={`#/painting/${painting.id}`} className="btn btn-outline-dark w-100 mt-2 stretched-link">
-                                        View Again
-                                    </a>
-                                </Card.Body>
-                            </Card>
+                            <PaintingCard
+                                painting={painting}
+                                showRemove={true}
+                                onRemove={removeBookmark}
+                            />
                         </Col>
                     ))}
                 </Row>

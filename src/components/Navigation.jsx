@@ -2,6 +2,7 @@ import React from 'react';
 import { Navbar, Nav, Container, NavDropdown } from 'react-bootstrap';
 import { useLocation } from 'react-router-dom';
 import { museums } from '../data/paintings';
+import ThemeToggle from './ThemeToggle';
 
 function Navigation() {
     const continents = [...new Set(museums.map(m => m.continent))];
@@ -34,6 +35,7 @@ function Navigation() {
                         <Nav.Link href="#/bookmarks" className={location.pathname === '/bookmarks' ? 'active' : ''}>
                             Bookmarks
                         </Nav.Link>
+                        <ThemeToggle />
                     </Nav>
                 </Navbar.Collapse>
             </Container>
